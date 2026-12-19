@@ -1,3 +1,15 @@
+# Dependabot: open PRs for dependency updates.
+# Each PR is handed to GitHub auto-merge by
+# .github/workflows/dependabot-auto-merge.yml, and GitHub merges it
+# (major updates included) only after the required checks pass.
+#
+# Scope: Cargo (weekly) and GitHub Actions (monthly). No `ignore` rules,
+#   so semver-major updates are proposed too.
+# Commit messages: Dependabot follows this repo's Conventional Commits
+#   history on its own (`chore(deps): ...`), so no prefix is set here.
+#
+# Pause: set `open-pull-requests-limit: 0` on each entry (no new PRs).
+# Remove: delete this file, together with the auto-merge workflow.
 version: 2
 updates:
   - package-ecosystem: cargo

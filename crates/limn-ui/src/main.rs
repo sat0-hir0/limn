@@ -50,6 +50,7 @@ fn main() {
 
     application().run(move |cx: &mut App| {
         gpui_component::init(cx);
+        cx.bind_keys(limn_ui::editor_key_bindings());
         cx.bind_keys(shell::key_bindings());
 
         let bounds = Bounds::centered(None, size(px(900.0), px(700.0)), cx);
@@ -60,7 +61,7 @@ fn main() {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 ..Default::default()
             },
-            |window, cx| {
+            move |window, cx| {
                 let shell = cx.new(|cx| {
                     if flags.edit {
                         Shell::with_editor(title, blocks, text, window, cx)

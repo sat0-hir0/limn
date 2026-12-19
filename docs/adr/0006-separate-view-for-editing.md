@@ -10,8 +10,9 @@
 
 `limn-ui` originally rendered documents through `DocumentView`, a
 read-only `Render` of the parsed block tree. Making the app editable
-introduced `EditorView`, which wraps `gpui-component`'s `InputState`
-and gives the user text entry, IME, cursor movement, selection,
+introduced `EditorView`, which wraps `gpui-component`'s multi-line
+text input state (`TextareaState`, formerly `InputState` in multi-line
+mode) and gives the user text entry, IME, cursor movement, selection,
 clipboard, and undo/redo.
 
 `ARCHITECTURE.md`'s Open Questions records that the quality of gpui's

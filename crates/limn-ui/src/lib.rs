@@ -5,9 +5,9 @@
 
 use gpui::{
     div, rgb, App, AppContext as _, Context, Entity, FocusHandle, Focusable, IntoElement,
-    ParentElement, Render, SharedString, Styled, Subscription, Window,
+    KeyBinding, ParentElement, Render, SharedString, Styled, Subscription, Window,
 };
-use gpui_component::input::{Input, InputEvent, InputState};
+use gpui_component::input::{InputEvent, Redo, Textarea, TextareaState};
 
 use limn_core::block::{Block, BlockKind};
 
@@ -45,13 +45,30 @@ impl Render for DocumentView {
     }
 }
 
+/// Key context `gpui_component` gives its text inputs.
+const INPUT_KEY_CONTEXT: &str = "Input";
+
+/// Editor key bindings layered on top of the ones `gpui_component::init`
+/// registers. `gpui_component` binds redo to `ctrl-y` outside macOS;
+/// limn also accepts `ctrl-shift-z` there. Bind these after
+/// `gpui_component::init` so they sit alongside its defaults.
+#[must_use]
+pub fn editor_key_bindings() -> Vec<KeyBinding> {
+    vec![KeyBinding::new(
+        "ctrl-shift-z",
+        Redo,
+        Some(INPUT_KEY_CONTEXT),
+    )]
+}
+
 /// Editable view of a document, backed by `gpui_component`'s
-/// `InputState`. Text entry, IME, cursor movement, selection,
-/// clipboard, and undo/redo all come from `InputState` — this view
-/// only wires the widget up and keeps its title.
+/// multi-line `TextareaState`. Text entry, IME, cursor movement,
+/// selection, clipboard, and undo/redo all come from `TextareaState` —
+/// this view only wires the widget up and keeps its title.
+/// Soft wrap is on by default in `TextareaState`.
 pub struct EditorView {
     pub title: SharedString,
-    input: Entity<InputState>,
+    input: Entity<TextareaState>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -63,12 +80,7 @@ impl EditorView {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let input = cx.new(|cx| {
-            InputState::new(window, cx)
-                .multi_line(true)
-                .soft_wrap(true)
-                .default_value(initial_text)
-        });
+        let input = cx.new(|cx| TextareaState::new(window, cx).default_value(initial_text));
 
         let subscriptions = vec![cx.subscribe_in(
             &input,
@@ -87,7 +99,7 @@ impl EditorView {
         }
     }
 
-    /// The editor's current text, read straight from `InputState`.
+    /// The editor's current text, read straight from `TextareaState`.
     #[must_use]
     pub fn value(&self, cx: &App) -> SharedString {
         self.input.read(cx).value()
@@ -121,7 +133,7 @@ impl Render for EditorView {
                     .opacity(0.5)
                     .child(format!("Limn — {}", self.title)),
             )
-            .child(div().flex_1().child(Input::new(&self.input)))
+            .child(div().flex_1().child(Textarea::new(&self.input)))
     }
 }
 

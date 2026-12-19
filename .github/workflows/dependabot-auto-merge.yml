@@ -1,0 +1,45 @@
+# Ask GitHub auto-merge to merge Dependabot PRs.
+# GitHub itself does the merge, and only after every required check has
+# passed. A PR whose checks fail is not merged and stays open.
+# Major updates are included (no filtering by update type).
+#
+# Runs only on PRs opened by Dependabot (PR author is dependabot[bot]);
+# the job is skipped on every other PR.
+# Token: only the repository's own GITHUB_TOKEN (github.token); no other
+#   secret is used. Permissions are limited to what requesting
+#   auto-merge needs: contents: write and pull-requests: write.
+#
+# Prerequisites (repository settings, done in the GitHub UI):
+#   - Settings > General > "Allow auto-merge" must be enabled. If it is
+#     off, this job fails and the PR stays open.
+#   - main must have required status checks. Candidates are the jobs in
+#     .github/workflows/ci.yml: `rustfmt`, `clippy`, `test`. Without
+#     required checks auto-merge cannot be requested, this job fails, and
+#     the PR stays open (nothing is merged without checks).
+#
+# Pause: disable this workflow in the Actions tab (PRs stay open for a
+#   human to merge). To cancel an auto-merge already requested, press
+#   "Disable auto-merge" on the PR.
+# Remove: delete this file. To drop Dependabot as well, also delete
+#   .github/dependabot.yml.
+name: dependabot-auto-merge
+
+on: pull_request
+
+# No permissions by default; the job adds only what it needs.
+permissions: {}
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Request auto-merge (GitHub squash-merges once required checks pass)
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ github.token }}

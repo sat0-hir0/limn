@@ -133,7 +133,14 @@ impl Render for EditorView {
                     .opacity(0.5)
                     .child(format!("Limn — {}", self.title)),
             )
-            .child(div().flex_1().child(Textarea::new(&self.input)))
+            .child(
+                // Fill the rest of the window: a textarea is only as tall
+                // as its row count unless given a height.
+                div()
+                    .flex_1()
+                    .min_h_0()
+                    .child(Textarea::new(&self.input).h_full()),
+            )
     }
 }
 

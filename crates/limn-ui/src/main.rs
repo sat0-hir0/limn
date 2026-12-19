@@ -53,7 +53,9 @@ fn main() {
         cx.bind_keys(shell::key_bindings());
 
         let bounds = Bounds::centered(None, size(px(900.0), px(700.0)), cx);
-        cx.open_window(
+        // gpui opens windows asynchronously; activate the app once the
+        // main window exists.
+        let open = cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 ..Default::default()
@@ -69,9 +71,12 @@ fn main() {
                 shell.update(cx, |shell, cx| shell.focus_initial(window, cx));
                 cx.new(|cx| Root::new(shell, window, cx))
             },
-        )
-        .expect("opening the main window should succeed"); // limn:allow-panic: window creation failure is unrecoverable at startup
-        cx.activate(true);
+        );
+        cx.spawn(async move |cx| {
+            open.await.expect("opening the main window should succeed"); // limn:allow-panic: window creation failure is unrecoverable at startup
+            cx.update(|cx| cx.activate(true));
+        })
+        .detach();
     });
 }
 

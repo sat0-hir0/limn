@@ -65,13 +65,12 @@ fn is_self_reference(rel: &Path) -> bool {
 pub fn personal_names_from_env() -> Vec<String> {
     std::env::var("DEBT_SCAN_PERSONAL_NAMES")
         .ok()
-        .map(|s| {
+        .map_or_else(Vec::new, |s| {
             s.split(',')
                 .map(|p| p.trim().to_lowercase())
                 .filter(|p| !p.is_empty())
                 .collect()
         })
-        .unwrap_or_default()
 }
 
 /// Run the scan rooted at `root` and return a category -> count map.
